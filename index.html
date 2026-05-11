@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>边坡滑坡事故调查报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',
+                        secondary: '#dc2626',
+                        accent: '#2563eb',
+                        neutral: '#6b7280',
+                        light: '#f3f4f6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Georgia', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .scroll-smooth {
+                scroll-behavior: smooth;
+            }
+            .section-fade {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 0.6s ease, transform 0.6s ease;
+            }
+            .section-fade.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a365d;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2d4a7a;
+        }
+        
+        /* 目录链接悬停效果 */
+        .toc-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .toc-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+        .toc-link:hover::before {
+            width: 100%;
+        }
+        
+        /* 导航栏滚动效果 */
+        .navbar {
+            transition: all 0.3s ease;
+        }
+        .navbar.scrolled {
+            background-color: rgba(26, 54, 93, 0.95);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 图片悬停放大效果 */
+        .img-hover {
+            transition: transform 0.3s ease;
+        }
+        .img-hover:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans scroll-smooth">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="navbar fixed w-full top-0 z-50 bg-primary/90 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fa fa-file-text-o text-xl mr-3"></i>
+                    <span class="font-bold text-lg">边坡滑坡事故调查报告</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#background" class="hover:text-blue-200 transition-colors">事故背景</a>
+                    <a href="#analysis" class="hover:text-blue-200 transition-colors">原因分析</a>
+                    <a href="#scene" class="hover:text-blue-200 transition-colors">现场情况</a>
+                    <a href="#impact" class="hover:text-blue-200 transition-colors">影响范围</a>
+                    <a href="#emergency" class="hover:text-blue-200 transition-colors">应急处置</a>
+                    <a href="#followup" class="hover:text-blue-200 transition-colors">后续处理</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-primary/95">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#background" class="block px-3 py-2 hover:bg-primary/50 rounded">事故背景</a>
+                <a href="#analysis" class="block px-3 py-2 hover:bg-primary/50 rounded">原因分析</a>
+                <a href="#scene" class="block px-3 py-2 hover:bg-primary/50 rounded">现场情况</a>
+                <a href="#impact" class="block px-3 py-2 hover:bg-primary/50 rounded">影响范围</a>
+                <a href="#emergency" class="block px-3 py-2 hover:bg-primary/50 rounded">应急处置</a>
+                <a href="#followup" class="block px-3 py-2 hover:bg-primary/50 rounded">后续处理</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 标题区域 -->
+    <header class="pt-24 pb-16 bg-gradient-to-br from-primary to-primary/80 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-4 text-shadow">
+                边坡滑坡事故调查报告
+            </h1>
+            <p class="text-[clamp(1rem,2vw,1.25rem)] text-blue-100 mb-8">
+                周边开挖施工与连续暴雨共同导致公路塌陷事件分析
+            </p>
+            <div class="flex justify-center items-center space-x-4 text-sm text-blue-200">
+                <span><i class="fa fa-calendar mr-2"></i>2026年5月</span>
+                <span>|</span>
+                <span><i class="fa fa-map-marker mr-2"></i>某省某市</span>
+                <span>|</span>
+                <span><i class="fa fa-file-text mr-2"></i>正式报告</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- 目录 -->
+        <section class="section-fade mb-16 bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                <i class="fa fa-list-ul mr-2"></i>目 录
+            </h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <a href="#background" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">01</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">事故背景</h3>
+                    <p class="text-sm text-gray-600 mt-1">事故发生的时间、地点及基本情况介绍</p>
+                </a>
+                <a href="#analysis" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">02</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">原因分析</h3>
+                    <p class="text-sm text-gray-600 mt-1">开挖施工与暴雨共同作用的机理分析</p>
+                </a>
+                <a href="#scene" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">03</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">现场情况</h3>
+                    <p class="text-sm text-gray-600 mt-1">滑坡发生后的现场状况详细描述</p>
+                </a>
+                <a href="#impact" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">04</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">影响范围</h3>
+                    <p class="text-sm text-gray-600 mt-1">对交通、居民及环境的影响评估</p>
+                </a>
+                <a href="#emergency" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">05</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">应急处置</h3>
+                    <p class="text-sm text-gray-600 mt-1">相关部门采取的应急救援措施</p>
+                </a>
+                <a href="#followup" class="toc-link block p-4 hover:bg-blue-50 rounded-lg transition-colors">
+                    <span class="text-accent font-bold">06</span>
+                    <h3 class="text-lg font-semibold text-gray-800 mt-1">后续处理</h3>
+                    <p class="text-sm text-gray-600 mt-1">修复方案与预防措施建议</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- 事故背景 -->
+        <section id="background" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">01</span>
+                    事故背景
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）基本情况</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 事故位置</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        本次边坡滑坡事故发生在某省某市XX区XX镇，事故点中心位置位于东经XXX°XX′XX″，北纬XX°XX′XX″，距市区约25公里，紧邻SXXX省道KXX+XXX~KXX+XXX路段。该区域属于丘陵地带，地形起伏较大，边坡高度约28米，坡度约45度，是连接市区与周边工业园区的重要交通通道。
+                    </p>
+                    
+                    <div class="my-8 bg-gray-100 rounded-lg p-6">
+                        <div class="aspect-video bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg flex items-center justify-center img-hover overflow-hidden">
+                            <div class="text-center text-gray-600">
+                                <i class="fa fa-map-o text-5xl mb-3"></i>
+                                <p class="text-sm">事故位置示意图</p>
+                                <p class="text-xs text-gray-500 mt-1">（滑坡区域位于省道右侧高边坡处）</p>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-3">图1 事故点地理位置示意图</p>
+                    </div>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 事故发生时间</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        事故发生于2026年5月8日凌晨3时42分许。据现场监控录像显示，滑坡发生前约10分钟，边坡顶部开始出现少量土体剥落现象，随后在短时间内发生大规模滑坡，整个过程持续约8分钟。事故发生时正值深夜，路上车辆较少，未造成人员伤亡，但导致该段省道完全中断。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 周边环境情况</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        事故发生前，滑坡点北侧约50米处正在进行某房地产项目的基坑开挖施工，开挖深度约12米，施工已持续约3个月。同时，自2026年5月1日起，该地区遭遇历史罕见的连续暴雨天气，7天累计降雨量达到426毫米，远超历史同期水平。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）气象背景</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        2026年5月1日至8日，受强对流天气影响，该市出现持续性强降水过程。据气象部门统计，事故发生前7天内：
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li>累计降雨量达426毫米，为历史同期平均值的4.3倍</li>
+                        <li>连续降雨日数7天，其中5天日降雨量超过50毫米</li>
+                        <li>最大小时降雨量达68毫米（5月7日20时-21时）</li>
+                        <li>土壤含水量已达到饱和状态</li>
+                    </ul>
+                    
+                    <div class="my-8">
+                        <canvas id="rainfallChart" width="400" height="200"></canvas>
+                        <p class="text-center text-sm text-gray-600 mt-3">图2 事故发生前7天降雨量统计</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 原因分析 -->
+        <section id="analysis" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">02</span>
+                    原因分析
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        经专家技术论证，本次边坡滑坡事故是<strong class="text-secondary">周边开挖施工</strong>与<strong class="text-secondary">连续暴雨</strong>两大因素叠加耦合作用的结果。开挖施工破坏了边坡原有的应力平衡，而连续暴雨则大幅降低了土体强度，两者共同作用最终导致滑坡发生。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）周边开挖施工的影响</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 应力状态改变</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        北侧房地产项目基坑开挖深度达12米，距离滑坡坡脚仅50米，开挖作业移除了边坡北侧的原有支撑土体，导致边坡内部应力重新分布。数值模拟分析显示，开挖后边坡坡脚处剪应力集中系数增大了1.8倍，边坡安全系数从1.35降至1.05，接近临界状态。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 地下水渗流场改变</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        基坑开挖过程中进行了持续降水作业，导致周边地下水位下降约6米，形成地下水降落漏斗。这种水位变化改变了原有的渗流场，在边坡内部产生了新的渗透力，进一步降低了边坡的稳定性。同时，降水作业产生的沉降差也对边坡土体产生了附加应力。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 施工振动影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        基坑施工过程中使用了大型机械，包括挖掘机、破碎机等设备产生的振动通过土体传播，对边坡土体产生了累积损伤效应。监测数据显示，施工期间边坡顶部的振动加速度峰值达到0.15g，超过了规范规定的0.1g限值。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）连续暴雨的影响</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 土体强度降低</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        连续暴雨导致边坡土体含水量急剧增加，土体饱和度从灾前的65%上升至95%以上。饱和状态下，土体的有效黏聚力从28kPa降至12kPa，内摩擦角从22°降至15°，抗剪强度大幅降低。同时，雨水入渗产生的孔隙水压力也进一步降低了有效应力。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 静水压力与渗透力作用</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        大量雨水入渗在边坡内部形成了暂态水压力，边坡后缘裂缝中充水产生的静水压力达到约30kN/m，相当于在边坡后缘施加了一个向外的推力。同时，雨水在土体内部渗流产生的渗透力也增大了边坡的下滑力。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 软化与泥化作用</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        边坡下部存在泥岩层，该岩层遇水易软化泥化。连续暴雨作用下，泥岩层含水量大幅增加，软化后的泥岩强度仅为天然状态的30%左右，形成了潜在的滑动面，为滑坡的发生提供了必要条件。
+                    </p>
+                    
+                    <div class="my-8 bg-gray-50 rounded-lg p-6 border-l-4 border-accent">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">
+                            <i class="fa fa-lightbulb-o text-accent mr-2"></i>滑坡形成机理
+                        </h4>
+                        <div class="flex flex-col items-center">
+                            <div class="w-full max-w-2xl">
+                                <div class="flex items-center justify-center mb-4">
+                                    <div class="bg-white border-2 border-gray-300 rounded-lg px-6 py-3 text-center shadow-sm">
+                                        <p class="font-medium">周边基坑开挖施工</p>
+                                        <p class="text-xs text-gray-500">应力改变 + 振动影响</p>
+                                    </div>
+                                    <div class="mx-4 text-gray-400">+</div>
+                                    <div class="bg-white border-2 border-gray-300 rounded-lg px-6 py-3 text-center shadow-sm">
+                                        <p class="font-medium">连续暴雨入渗</p>
+                                        <p class="text-xs text-gray-500">强度降低 + 水压力作用</p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center mb-4">
+                                    <i class="fa fa-long-arrow-down text-gray-400 text-2xl"></i>
+                                </div>
+                                <div class="flex justify-center mb-4">
+                                    <div class="bg-blue-50 border-2 border-blue-300 rounded-lg px-8 py-3 text-center shadow">
+                                        <p class="font-semibold text-blue-800">叠加耦合作用</p>
+                                        <p class="text-xs text-blue-600">边坡安全系数降至临界值以下</p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center mb-4">
+                                    <i class="fa fa-long-arrow-down text-gray-400 text-2xl"></i>
+                                </div>
+                                <div class="flex justify-center">
+                                    <div class="bg-red-50 border-2 border-red-400 rounded-lg px-10 py-4 text-center shadow-md">
+                                        <p class="font-bold text-red-700 text-lg">边坡滑坡发生</p>
+                                        <p class="text-sm text-red-600">公路路面塌陷，交通中断</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-4">图3 滑坡灾害形成机理示意图</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 现场情况 -->
+        <section id="scene" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">03</span>
+                    现场情况
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）滑坡体特征</h3>
+                    
+                    <div class="my-8 bg-gray-100 rounded-lg p-6">
+                        <div class="aspect-video bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center img-hover overflow-hidden">
+                            <div class="text-center text-orange-700">
+                                <i class="fa fa-image text-5xl mb-3"></i>
+                                <p class="text-sm font-medium">滑坡现场航拍图</p>
+                                <p class="text-xs text-orange-600 mt-1">（长约85米，宽约40米的滑坡区域）</p>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-3">图4 滑坡现场正射影像图</p>
+                    </div>
+                    
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        经现场勘查，本次滑坡具有以下特征：
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h5 class="font-semibold text-gray-800 mb-2">
+                                <i class="fa fa-arrows-h text-accent mr-2"></i>平面形态
+                            </h5>
+                            <p class="text-sm text-gray-700">滑坡体在平面上呈"舌状"分布，纵向长度约85米，横向宽度约30-45米，平均宽度38米</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h5 class="font-semibold text-gray-800 mb-2">
+                                <i class="fa fa-cube text-accent mr-2"></i>体积规模
+                            </h5>
+                            <p class="text-sm text-gray-700">滑坡体平均厚度约6米，总体积约19,400立方米，属于中型滑坡</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h5 class="font-semibold text-gray-800 mb-2">
+                                <i class="fa fa-angle-double-down text-accent mr-2"></i>滑动距离
+                            </h5>
+                            <p class="text-sm text-gray-700">滑坡体前缘最大滑动距离约65米，后缘下错高度约8米</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h5 class="font-semibold text-gray-800 mb-2">
+                                <i class="fa fa-compass text-accent mr-2"></i>滑动方向
+                            </h5>
+                            <p class="text-sm text-gray-700">主滑方向约135°，与公路走向基本垂直，直接冲击省道路面</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）公路塌陷情况</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 路面损坏情况</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        滑坡体直接冲击省道KXX+XXX~KXX+XXX路段，造成约60米长的路面完全塌陷。塌陷区域路面呈破碎状，最大塌陷深度达5.2米。沥青路面被撕裂成大小不一的碎块，最大碎块面积约15平方米。道路两侧的防撞护栏被完全摧毁，部分护栏构件被滑坡体携带至坡脚处。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 路基损坏情况</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        该段公路路基为半填半挖形式，滑坡发生后，填方路基部分被完全带走，挖方部分也受到严重冲击。路基填土与滑坡体混合在一起，难以区分。经探测，路基影响深度约4-6米，需要全部重新填筑。道路两侧的排水系统，包括边沟、截水沟等均被滑坡体完全损毁。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 附属设施损坏情况</h4>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li>道路照明：12根路灯杆被滑坡体推倒或损坏</li>
+                        <li>交通标志：8块交通标志牌损毁，包括限速、警示等标志</li>
+                        <li>监控设施：3处视频监控设备完全损坏，线路中断</li>
+                        <li>通信管线：约80米通信光缆被切断，影响周边通信</li>
+                        <li>绿化设施：道路两侧约200米绿化带被掩埋或损坏</li>
+                    </ul>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（三）边坡破坏特征</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        滑坡后壁陡立，坡度约70-80°，暴露的土体剖面显示出明显的层理结构。滑动面位于下部泥岩层顶面，呈光滑的镜面状，擦痕清晰可见，指示了滑动方向。滑坡体两侧边界清晰，呈圈椅状形态。滑坡体表面呈阶梯状起伏，发育有多条张拉裂缝，最大裂缝宽度达30厘米。
+                    </p>
+                    
+                    <div class="my-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                        <h5 class="font-semibold text-yellow-800 mb-3">
+                            <i class="fa fa-exclamation-triangle text-yellow-600 mr-2"></i>现场风险提示
+                        </h5>
+                        <p class="text-sm text-yellow-800 leading-relaxed">
+                            经现场专家评估，滑坡后缘及两侧仍存在约5,000立方米的不稳定土体，在后续降雨作用下可能发生二次滑坡。现场已设置警戒区域，禁止无关人员进入，并安排专人24小时监测。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 影响范围 -->
+        <section id="impact" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">04</span>
+                    影响范围
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）对交通的影响</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 直接交通影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        本次事故导致SXXX省道完全中断，该道路是连接市区与北部工业园区的重要通道，日均车流量约8,000辆，其中货车占比约40%。道路中断后，往返两地的车辆需要绕行县道，绕行距离增加约22公里，通行时间增加约40分钟。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 公共交通影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        途经该路段的3条公交线路被迫临时调整走向，影响沿线约12个行政村的村民出行。据统计，每日约有2,500人次的公交出行受到影响，主要为通勤上班族和学生。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 物流运输影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        北部工业园区内有32家企业，其中包括8家规模以上工业企业。道路中断导致原材料运入和产品运出受阻，据初步统计，每日直接经济损失约120万元。部分企业已启动应急预案，调整生产计划。
+                    </p>
+                    
+                    <div class="my-8">
+                        <canvas id="trafficChart" width="400" height="200"></canvas>
+                        <p class="text-center text-sm text-gray-600 mt-3">图5 道路中断对各类交通的影响程度</p>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）对周边居民的影响</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 出行影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        滑坡点周边有3个行政村，约1,200户居民。虽然村庄未直接受到滑坡威胁，但主要出行通道受阻，村民需要绕行临时便道。特别是老年人和学生的出行受到较大影响，当地政府已协调开通临时接驳车辆。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 生活保障</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        部分村庄的自来水管道在滑坡中受到损坏，导致约300户居民停水。当地水务部门已紧急铺设临时供水管线，并安排送水车保障居民基本生活用水。电力供应未受影响，通信已在事故后6小时内恢复。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 心理影响</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        滑坡发生时的巨大声响对周边居民造成了一定的心理冲击，特别是夜间被惊醒的居民。当地政府已组织心理专家进村开展心理疏导工作，重点关注老年人和儿童的心理健康。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（三）对环境的影响</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 水土流失</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        滑坡产生的大量松散土体在雨水冲刷下易产生水土流失，对下游水体造成影响。滑坡体前缘距离最近的河流约1.2公里，如不及时采取防护措施，在强降雨作用下，泥沙可能进入河道，影响河流水质。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 植被破坏</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        滑坡导致约3,200平方米的植被被掩埋或破坏，其中包括约80棵成材树木，主要为松树和樟树。生态恢复需要一定时间，修复方案中已包含生态复绿的内容。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 地质环境改变</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        滑坡改变了原有的地形地貌，在滑坡区域形成了新的临空面，增加了周边区域的地质灾害风险。滑坡后缘的裂缝为雨水入渗提供了通道，可能引发新的变形。需要对周边区域进行全面的地质灾害风险评估。
+                    </p>
+                    
+                    <div class="grid md:grid-cols-3 gap-4 my-6">
+                        <div class="bg-red-50 rounded-lg p-4 text-center">
+                            <div class="text-3xl font-bold text-red-600 mb-1">8,000</div>
+                            <p class="text-sm text-gray-700">日均受影响车辆（辆）</p>
+                        </div>
+                        <div class="bg-orange-50 rounded-lg p-4 text-center">
+                            <div class="text-3xl font-bold text-orange-600 mb-1">1,200</div>
+                            <p class="text-sm text-gray-700">受影响居民（户）</p>
+                        </div>
+                        <div class="bg-yellow-50 rounded-lg p-4 text-center">
+                            <div class="text-3xl font-bold text-yellow-600 mb-1">32</div>
+                            <p class="text-sm text-gray-700">受影响企业（家）</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 应急处置 -->
+        <section id="emergency" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">05</span>
+                    应急处置
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）应急响应启动</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 信息接报</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        5月8日凌晨3时45分，市110指挥中心接到过往司机报警，称SXXX省道发生大面积滑坡，道路中断。接警后，指挥中心立即通知公安、交通、应急管理等部门赶赴现场。凌晨4时02分，首批救援力量到达现场，确认滑坡情况并上报。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 响应级别</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        凌晨4时30分，市政府启动地质灾害Ⅳ级应急响应。上午8时，根据现场情况和影响范围，市政府决定将应急响应提升至Ⅲ级。成立了由分管副市长任总指挥的现场应急指挥部，下设综合协调、抢险救援、交通保障、医疗救护、群众安置、新闻宣传等6个工作组。
+                    </p>
+                    
+                    <div class="my-8 bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
+                        <div class="bg-blue-600 text-white px-4 py-2">
+                            <h5 class="font-semibold">
+                                <i class="fa fa-clock-o mr-2"></i>应急响应时间线
+                            </h5>
+                        </div>
+                        <div class="p-4">
+                            <div class="space-y-3">
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">03:45</div>
+                                    <div class="flex-1 text-sm text-gray-700">接到群众报警，110指挥中心派警</div>
+                                </div>
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">04:02</div>
+                                    <div class="flex-1 text-sm text-gray-700">首批救援力量到达现场，设置警戒</div>
+                                </div>
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">04:30</div>
+                                    <div class="flex-1 text-sm text-gray-700">启动Ⅳ级应急响应，成立现场指挥部</div>
+                                </div>
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">08:00</div>
+                                    <div class="flex-1 text-sm text-gray-700">响应提升至Ⅲ级，全面开展处置工作</div>
+                                </div>
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">12:00</div>
+                                    <div class="flex-1 text-sm text-gray-700">临时便道开通，发布交通绕行公告</div>
+                                </div>
+                                <div class="flex">
+                                    <div class="w-20 text-sm font-medium text-blue-600">18:00</div>
+                                    <div class="flex-1 text-sm text-gray-700">召开首次新闻发布会，通报事故情况</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）现场救援处置</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 现场管控</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        公安部门在滑坡点两侧500米处设置警戒线，禁止无关车辆和人员进入。在距离滑坡点2公里和5公里处分别设置交通分流点，引导车辆绕行。安排警力24小时值守，维护现场秩序，防止发生次生事故。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 人员搜救</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        消防救援部门携带生命探测仪、搜救犬等装备对滑坡体进行全面搜索，确认滑坡体下方无人员被困。经过两轮仔细排查，未发现人员伤亡情况。医疗救护队伍在现场待命，做好应急救治准备。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 应急监测</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        自然资源部门立即组织专业监测队伍进驻现场，在滑坡后缘、两侧设置了12个监测点，采用GNSS、全站仪等设备进行24小时连续监测。每2小时报送一次监测数据，及时掌握边坡变形情况，为应急处置提供技术支撑。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（三）交通保障措施</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 临时便道开通</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        交通部门组织施工力量，在滑坡点北侧紧急开辟一条临时便道。经过8小时连续作业，长约1.2公里、宽6米的临时便道于当日12时开通，允许小型车辆和行人通行，缓解了周边居民的出行压力。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 绕行路线规划</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        公安交警部门制定了详细的绕行方案，通过导航软件、交通广播、道路指示牌等多种渠道发布绕行信息。在主要分流点安排警力引导，确保绕行路线畅通。同时协调周边高速公路开通临时出入口，分流过境车辆。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 公共交通调整</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        交通运输部门临时调整3条公交线路的走向，开通2条应急接驳专线，投入8辆接驳车辆，保障沿线村民和学生出行。在工业园区设置临时上下客点，安排专线车辆接送企业员工上下班。
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（四）民生保障工作</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 供水保障</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        水务部门紧急调派3辆送水车，为受停水影响的300户居民提供生活用水。同时组织施工队伍抢修受损管道，铺设临时供水管线约800米，于当日18时恢复了正常供水。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 物资供应</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        商务部门协调周边超市和农贸市场，确保生活物资供应充足。在受影响村庄设置临时供应点，方便村民购买生活必需品。市场监管部门加强价格监管，严厉打击哄抬物价行为。
+                    </p>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 信息发布</h4>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        市政府于当日18时召开新闻发布会，及时向社会公布事故情况和处置进展。通过官方网站、微信公众号、微博等渠道，持续发布最新信息，回应社会关切。安排专人接听群众咨询电话，耐心解答群众疑问。
+                    </p>
+                    
+                    <div class="my-6 bg-green-50 border border-green-200 rounded-lg p-6">
+                        <h5 class="font-semibold text-green-800 mb-3">
+                            <i class="fa fa-check-circle text-green-600 mr-2"></i>应急处置成效
+                        </h5>
+                        <p class="text-sm text-green-800 leading-relaxed mb-2">
+                            本次应急处置工作反应迅速、措施得力，实现了"零伤亡"的目标。在事故发生后24小时内，基本恢复了周边居民的正常生活秩序。应急处置工作得到了上级部门和群众的充分肯定。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 后续处理 -->
+        <section id="followup" class="section-fade mb-16">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-primary mb-6 pb-2 border-b-2 border-primary/20">
+                    <span class="bg-primary text-white px-3 py-1 rounded mr-3 text-lg">06</span>
+                    后续处理
+                </h2>
+                
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（一）修复方案</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 边坡治理工程</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        采用"清方减载+抗滑桩+锚索框架梁+坡面防护+排水系统"的综合治理方案：
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li><strong>清方减载：</strong>清除滑坡体上部约5,000立方米松散土体，放缓边坡坡度，减小下滑力</li>
+                        <li><strong>抗滑桩：</strong>在滑坡中下部设置16根直径2.0米的抗滑桩，桩长25-30米，嵌入稳定岩层不少于5米</li>
+                        <li><strong>锚索框架梁：</strong>在滑坡上部设置3排预应力锚索，每束锚索设计拉力800kN</li>
+                        <li><strong>坡面防护：</strong>采用锚杆挂网喷砼防护，厚度15厘米</li>
+                        <li><strong>排水系统：</strong>完善边坡顶部截水沟、坡面泄水孔、坡脚排水沟等排水设施</li>
+                    </ul>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 道路修复工程</h4>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        道路修复按照"高标准、高质量"的原则进行，确保修复后的道路满足安全运营要求：
+                    </p>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li><strong>路基工程：</strong>全部清除受损路基，采用碎石土分层回填压实，压实度不小于96%</li>
+                        <li><strong>路面工程：</strong>采用沥青混凝土路面结构，总厚度72厘米</li>
+                        <li><strong>防护工程：</strong>道路临山侧设置钢筋混凝土防撞墙，高度1.2米</li>
+                        <li><strong>附属设施：</strong>恢复照明、交通标志、监控、绿化等附属设施</li>
+                    </ul>
+                    
+                    <div class="my-8 bg-gray-50 rounded-lg p-6">
+                        <h5 class="font-semibold text-gray-800 mb-4 text-center">修复工程进度计划</h5>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-gray-200">
+                                        <th class="px-3 py-2 text-left">工程阶段</th>
+                                        <th class="px-3 py-2 text-center">开始时间</th>
+                                        <th class="px-3 py-2 text-center">完成时间</th>
+                                        <th class="px-3 py-2 text-center">工期（天）</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-3 py-2">勘察设计</td>
+                                        <td class="px-3 py-2 text-center">5月10日</td>
+                                        <td class="px-3 py-2 text-center">5月20日</td>
+                                        <td class="px-3 py-2 text-center">11</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2">清方减载</td>
+                                        <td class="px-3 py-2 text-center">5月21日</td>
+                                        <td class="px-3 py-2 text-center">5月31日</td>
+                                        <td class="px-3 py-2 text-center">11</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2">抗滑桩施工</td>
+                                        <td class="px-3 py-2 text-center">6月1日</td>
+                                        <td class="px-3 py-2 text-center">7月20日</td>
+                                        <td class="px-3 py-2 text-center">50</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2">锚索框架梁</td>
+                                        <td class="px-3 py-2 text-center">6月15日</td>
+                                        <td class="px-3 py-2 text-center">7月31日</td>
+                                        <td class="px-3 py-2 text-center">47</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2">道路修复</td>
+                                        <td class="px-3 py-2 text-center">7月20日</td>
+                                        <td class="px-3 py-2 text-center">8月20日</td>
+                                        <td class="px-3 py-2 text-center">32</td>
+                                    </tr>
+                                    <tr class="bg-blue-50 font-semibold">
+                                        <td class="px-3 py-2">竣工验收通车</td>
+                                        <td class="px-3 py-2 text-center">8月25日</td>
+                                        <td class="px-3 py-2 text-center">8月31日</td>
+                                        <td class="px-3 py-2 text-center">7</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-3">图6 修复工程进度计划表</p>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（二）预防措施建议</h3>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">1. 加强边坡工程管理</h4>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-4 space-y-2">
+                        <li>严格执行边坡工程勘察、设计、施工、验收各环节的技术标准，确保工程质量</li>
+                        <li>对既有高边坡进行全面排查，建立边坡健康档案，定期开展安全评估</li>
+                        <li>加强边坡养护，及时修复损坏的防护设施和排水系统</li>
+                        <li>建立边坡监测预警系统，对重要边坡实施自动化监测</li>
+                    </ul>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">2. 规范周边施工活动</h4>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-4 space-y-2">
+                        <li>在边坡周边进行开挖、爆破等施工活动前，必须进行专项安全评估</li>
+                        <li>制定施工对周边环境影响的防护方案，落实防护措施</li>
+                        <li>加强施工过程中的变形监测，发现异常立即停工处置</li>
+                        <li>建立施工单位与道路管理部门的联动机制，及时共享信息</li>
+                    </ul>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">3. 提升极端天气应对能力</h4>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-4 space-y-2">
+                        <li>完善极端天气预警机制，建立气象、自然资源、交通等部门的信息共享平台</li>
+                        <li>制定极端天气下的道路管控预案，必要时采取临时封闭措施</li>
+                        <li>加强对驾驶员的安全宣传教育，提高极端天气下的安全行车意识</li>
+                        <li>储备足够的应急抢险物资和设备，确保能够快速响应</li>
+                    </ul>
+                    
+                    <h4 class="text-lg font-medium text-gray-700 mb-3">4. 完善应急体系建设</h4>
+                    <ul class="list-disc pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li>修订完善地质灾害应急预案，增强针对性和可操作性</li>
+                        <li>加强应急救援队伍建设，定期开展实战演练</li>
+                        <li>建立专家库，为应急处置提供技术支撑</li>
+                        <li>完善应急物资储备体系，优化储备布局和品种结构</li>
+                    </ul>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">（三）责任认定与处理</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        经事故调查组调查认定，本次事故是一起因周边施工不当叠加极端天气引发的生产安全责任事故。对相关责任单位和人员的处理建议如下：
+                    </p>
+                    <ol class="list-decimal pl-6 text-gray-700 leading-relaxed mb-6 space-y-2">
+                        <li>对基坑施工单位，建议由建设行政主管部门依法给予行政处罚，追究相关管理人员的责任</li>
+                        <li>对监理单位，建议给予通报批评，约谈单位主要负责人</li>
+                        <li>对道路养护单位，建议责令限期整改，加强日常巡查和隐患排查</li>
+                        <li>对相关监管部门，建议责成作出深刻检查，完善监管机制</li>
+                    </ol>
+                    
+                    <div class="my-6 bg-purple-50 border border-purple-200 rounded-lg p-6">
+                        <h5 class="font-semibold text-purple-800 mb-3">
+                            <i class="fa fa-graduation-cap text-purple-600 mr-2"></i>主要教训
+                        </h5>
+                        <p class="text-sm text-purple-800 leading-relaxed mb-2">
+                            本次事故暴露出在边坡安全管理、周边施工监管、极端天气应对等方面存在的薄弱环节。各相关单位要深刻吸取教训，牢固树立安全发展理念，强化风险意识和底线思维，全面加强地质灾害防范工作，切实保障人民群众生命财产安全。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结论 -->
+        <section class="section-fade mb-8">
+            <div class="bg-gradient-to-r from-primary to-primary/80 rounded-lg shadow-lg p-8 text-white">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fa fa-check-circle mr-2"></i>结论
+                </h2>
+                <div class="prose prose-invert max-w-none">
+                    <p class="leading-relaxed mb-4">
+                        本次边坡滑坡事故是周边开挖施工与连续暴雨共同作用的结果，虽然未造成人员伤亡，但对交通和周边居民生活造成了严重影响。事故处置过程中，各相关部门反应迅速、措施得力，有效控制了事态发展。
+                    </p>
+                    <p class="leading-relaxed mb-4">
+                        通过本次事故，我们要深刻认识到地质灾害的复杂性和危害性，进一步加强边坡安全管理，规范周边施工活动，提升极端天气应对能力，完善应急体系建设，坚决防范类似事故再次发生。
+                    </p>
+                    <p class="leading-relaxed">
+                        修复工程计划于2026年8月底前完成，届时将全面恢复道路通行。在修复过程中，将严格按照设计标准施工，确保工程质量，同时加强施工期间的交通组织，最大限度减少对群众出行的影响。
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <p class="text-sm text-blue-200">
+                        <i class="fa fa-file-text-o mr-2"></i>
+                        边坡滑坡事故调查报告
+                    </p>
+                </div>
+                <div class="text-sm text-blue-200">
+                    <p>报告编制时间：2026年5月12日</p>
+                </div>
+            </div>
+            <div class="border-t border-blue-800 mt-6 pt-6 text-center text-sm text-blue-300">
+                <p>本报告仅供内部参考，如需引用请注明出处</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 hover:bg-primary/90">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 移动端菜单切换
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 滚动动画
+        const sections = document.querySelectorAll('.section-fade');
+        
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // 返回顶部按钮
+        const backToTopButton = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.add('opacity-0', 'invisible');
+                backToTopButton.classList.remove('opacity-100', 'visible');
+            }
+        });
+
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 降雨量图表
+        const rainfallCtx = document.getElementById('rainfallChart').getContext('2d');
+        new Chart(rainfallCtx, {
+            type: 'bar',
+            data: {
+                labels: ['5月1日', '5月2日', '5月3日', '5月4日', '5月5日', '5月6日', '5月7日'],
+                datasets: [{
+                    label: '日降雨量 (mm)',
+                    data: [52, 68, 45, 73, 86, 54, 48],
+                    backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '事故发生前7天降雨量统计'
+                    },
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '降雨量 (mm)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // 交通影响图表
+        const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+        new Chart(trafficCtx, {
+            type: 'radar',
+            data: {
+                labels: ['客运车辆', '货运车辆', '公交出行', '居民出行', '物流运输', '企业生产'],
+                datasets: [{
+                    label: '影响程度',
+                    data: [85, 90, 75, 60, 95, 80],
+                    backgroundColor: 'rgba(220, 38, 38, 0.2)',
+                    borderColor: 'rgba(220, 38, 38, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(220, 38, 38, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '各类交通影响程度评估 (0-100分)'
+                    }
+                },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            stepSize: 20
+                        }
+                    }
+                }
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const navbarHeight = document.getElementById('navbar').offsetHeight;
+                    const targetPosition = target.offsetTop - navbarHeight - 20;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                    // 关闭移动端菜单
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
